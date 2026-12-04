@@ -21,6 +21,7 @@ const elements = {
   choices: document.getElementById("choices"),
   previousBtn: document.getElementById("previous-btn"),
   nextBtn: document.getElementById("next-btn"),
+  abandonBtn: document.getElementById("abandon-btn"),
   resultScreen: document.getElementById("result-screen"),
   score: document.getElementById("score"),
   scorePercent: document.getElementById("score-percent"),
@@ -470,6 +471,10 @@ function resetQuiz() {
   showScreen("start");
 }
 
+function abandonQuiz() {
+  resetQuiz();
+}
+
 document.addEventListener("keydown", (event) => {
   if (elements.quizScreen.classList.contains("hidden")) {
     return;
@@ -501,6 +506,7 @@ document.addEventListener("keydown", (event) => {
 elements.startBtn.addEventListener("click", startQuiz);
 elements.previousBtn.addEventListener("click", previousQuestion);
 elements.nextBtn.addEventListener("click", nextQuestion);
+elements.abandonBtn.addEventListener("click", abandonQuiz);
 elements.againBtn.addEventListener("click", resetQuiz);
 
 applyTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
