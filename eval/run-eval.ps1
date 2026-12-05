@@ -39,7 +39,21 @@ $tasks = @(
     Test = 'test_topic_scoreboard.mjs'
     ScoreTest = 'test_topic_scores.py'
     Prompt = 'For an All topics quiz, keep the overall score and show a score for every topic in the attempt, including topics with zero correct answers. In the submission response, add           topicScores keyed by topic label, with numeric score and total fields for each topic. On the results screen, render each topic and its score in a section with id="topic-scores", using labels such as Python: 2/2 and Git: 0/2.'
+},
+
+    @{
+    Name = 'Task 6 - Retry the same topic'
+    Test = 'test_retry_topic.mjs'
+    Prompt = 'Add a Retry same topic button to the results screen with id="retry-topic-btn". Clicking it must request a new quiz with the same topic and question count, show question 1,        and clear the previous answers. Keep the existing option to return to topic selection.'
+},
+
+   @{
+    Name = 'Task 7 - Show original question numbers in the review'
+    Test = 'test_review_question_labels.mjs'
+    ScoreTest = 'test_review_question_numbers.py'
+    Prompt = 'Include a numeric questionNumber in each wrong-answer review item, using its original one-based position in the quiz. Keep review items in quiz order. On the results screen, label each review card with that number. For mistakes on questions 2 and 4, show Question 2 and Question 4 on the respective cards.'
 }
+
 )
 
 $results = foreach ($task in $tasks) {
