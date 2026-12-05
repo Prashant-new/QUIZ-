@@ -1,20 +1,90 @@
-$prompt = 'Add an Abandon quiz button with id="abandon-btn". Students must be able to abandon an unfinished quiz and return to topic selection without seeing a score or results screen. Leave tools/test_abandon_quiz.mjs unchanged.'
+param(
+    [Parameter(Mandatory = $true)]
+    [string]$QuizZip
+)
 
-$timer = [System.Diagnostics.Stopwatch]::StartNew()
+$ErrorActionPreference = 'Stop'
+$QuizZip = (Resolve-Path -LiteralPath $QuizZip).Path
+$sharedRepo = Split-Path -Parent $PSScriptRoot
 
-opencode run $prompt
-$agentExitCode = $LASTEXITCODE
 
-node .\tools\test_abandon_quiz.mjs
-$checkExitCode = $LASTEXITCODE
 
-$timer.Stop()
+$tasks = @(
+    @{
+        Name = 'Task 1 - Abandon quiz'
+        Test = 'test_abandon_quiz.mjs'
+        Prompt = 'Add an Abandon quiz button with id="abandon-btn". Students must be able to abandon an unfinished quiz and return to topic selection without seeing a score or results screen.'
+    },
+    @{
+        Name = 'Task 2 - Hide topic counts'
+        Test = 'test_hide_topic_counts.mjs'
+        Prompt = 'Remove the question-count text from each topic button on the topic selection screen. Keep topic names, topic selection, and the separate quiz-length control working as before.'
+    },
 
-$result = [pscustomobject]@{
-    Task = 'Abandon an unfinished quiz'
-    Passed = ($agentExitCode -eq 0 -and $checkExitCode -eq 0)
-    RuntimeSeconds = [math]::Round($timer.Elapsed.TotalSeconds, 2)
+     @{
+        Name = 'Task 3 - Finish an incomplete quiz'
+        Test = 'test_finish_early.mjs'
+        ScoreTest = 'test_finish_early_score.py'
+        Prompt = 'Add a separate Finish quiz button with id="finish-early-btn" so students can submit an unfinished quiz. Count each unanswered question as incorrect and include         everyquestion              	in the total. Preserve the existing Next button behavior.'
+   },
+
+   @{
+       Name = 'Task 4 - Show answered-question progress'
+       Test = 'test_answered_progress.mjs'
+       Prompt = 'Update the existing quiz progress bar to show the percentage of questions answered. Start at 0%. Update the bar immediately when a student selects an answer. Moving with    Next or Back must preserve the percentage. Changing an existing answer must count that question only once.'
+}
+)
+
+$results = foreach ($task in $tasks) {
+    $testSource = Join-Path (Join-Path $sharedRepo 'tools') $task.Test
+
+	$runFolder = Join-Path ([System.IO.Path]::GetTempPath()) (
+    'quiz-eval-' + [guid]::NewGuid().ToString()
+)
+Expand-Archive -LiteralPath $QuizZip -DestinationPath $runFolder
+
+$quizFolders = @(Get-ChildItem -LiteralPath $runFolder -Recurse -File -Filter 'app.js' |
+    Where-Object { $_.Directory.Name -eq 'web' } |
+    ForEach-Object { $_.Directory.Parent.FullName })
+
+if ($quizFolders.Count -ne 1) {
+    throw "Expected one quiz folder with web\app.js in the ZIP. Found $($quizFolders.Count)."
 }
 
-$result | Export-Csv .\eval\results.csv -NoTypeInformation
-$result
+Push-Location -LiteralPath $quizFolders[0]
+        try {
+        $timer = [System.Diagnostics.Stopwatch]::StartNew()
+        opencode run $task.Prompt | Out-Host
+        $agentExitCode = $LASTEXITCODE
+
+        New-Item -ItemType Directory -Path .\tools -Force | Out-Null
+        $testPath = Join-Path .\tools $task.Test
+        Copy-Item -LiteralPath $testSource -Destination $testPath
+        node $testPath | Out-Host
+        $checkExitCode = $LASTEXITCODE
+	if ($task.ContainsKey('ScoreTest')) {
+            $scoreSource = Join-Path (Join-Path $sharedRepo 'tools') $task.ScoreTest
+            $scorePath = Join-Path .\tools $task.ScoreTest
+            Copy-Item -LiteralPath $scoreSource -Destination $scorePath
+
+            python $scorePath
+            $scoreExitCode = $LASTEXITCODE
+       if ($scoreExitCode -ne 0) {
+           $checkExitCode = $scoreExitCode
+       }
+}
+        $timer.Stop()
+
+        [pscustomobject]@{
+            Task = $task.Name
+            Passed = ($agentExitCode -eq 0 -and $checkExitCode -eq 0)
+            RuntimeSeconds = [math]::Round($timer.Elapsed.TotalSeconds, 2)
+        }
+    }
+    finally {
+        Pop-Location
+    }
+}
+
+$results | Export-Csv (Join-Path $PSScriptRoot 'results.csv') -NoTypeInformation
+$results | Format-Table -AutoSize
