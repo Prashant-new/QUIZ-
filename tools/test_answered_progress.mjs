@@ -250,6 +250,9 @@ function createEnvironment() {
     throw new Error(`index.html is missing required ids: ${missingIds.join(", ")}`);
   }
 
+  let confirmAnswer = false;
+  let confirmCalls = 0;
+
   const context = vm.createContext({
     document: documentStub,
     fetch: fetchStub,
@@ -257,6 +260,10 @@ function createEnvironment() {
     window: {
       matchMedia: () => ({ matches: false }),
       setTimeout: () => 0,
+      confirm: () => {
+        confirmCalls += 1;
+        return confirmAnswer;
+      },
     },
     localStorage: {
       getItem: () => null,
@@ -274,7 +281,8 @@ function createEnvironment() {
     }
   };
 
-  return { byId, click, calls};
+  return { byId, click, calls, allowFinish: () => { confirmAnswer = true; },
+confirmationCount: () => confirmCalls,};
 }
 
 async function startQuiz(environment) {

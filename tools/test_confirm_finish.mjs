@@ -266,6 +266,8 @@ function createEnvironment() {
     throw new Error(`index.html is missing required ids: ${missingIds.join(", ")}`);
   }
 
+  let confirmAnswer = false;
+  let confirmCalls = 0;
   const context = vm.createContext({
     document: documentStub,
     fetch: fetchStub,
@@ -573,9 +575,50 @@ async function runRetryTopicScenario() {
   return { name: "Retry the same topic", passed: true, checks: [], errors: [] };
 }
 
+
+async function runConfirmFinishScenario() {
+  const environment = createEnvironment();
+  const { byId, click, calls, allowFinish, confirmationCount } = environment;
+  await startQuiz(environment);
+
+  const choices = () => choiceButtonsOf(byId.get("choices"));
+  const next = byId.get("next-btn");
+  const submissions = () => calls.filter(
+    (call) => call.url === "/api/submit" && call.method === "POST",
+  );
+
+  for (let question = 0; question < 3; question += 1) {
+    await click(choices()[0]);
+    await click(next);
+  }
+  await click(choices()[0]);
+  const lastQuestion = byId.get("question-text").textContent;
+
+  await click(next);
+  if (confirmationCount() !== 1 || submissions().length !== 0) {
+    throw new Error("Task 8 failed: Finish quiz should ask before submitting");
+  }
+  if (
+    byId.get("quiz-screen").classList.contains("hidden") ||
+    byId.get("question-text").textContent !== lastQuestion ||
+    !choices()[0].classList.contains("selected")
+  ) {
+    throw new Error("Task 8 failed: cancelling should keep the last question and answer");
+  }
+
+  allowFinish();
+  await click(next);
+  if (confirmationCount() !== 2 || submissions().length !== 1) {
+    throw new Error("Task 8 failed: confirming should submit the quiz once");
+  }
+
+  return { name: "Confirm before submitting", passed: true, checks: [], errors: [] };
+}
+
+
 async function main() {
   const scenarios = [];
-  const runners = [runRetryTopicScenario];
+  const runners = [runConfirmFinishScenario];
 
   for (const run of runners) {
     try {

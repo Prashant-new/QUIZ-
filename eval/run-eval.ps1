@@ -52,6 +52,12 @@ $tasks = @(
     Test = 'test_review_question_labels.mjs'
     ScoreTest = 'test_review_question_numbers.py'
     Prompt = 'Include a numeric questionNumber in each wrong-answer review item, using its original one-based position in the quiz. Keep review items in quiz order. On the results screen, label each review card with that number. For mistakes on questions 2 and 4, show Question 2 and Question 4 on the respective cards.'
+},
+
+    @{
+    Name = 'Task 8 - Confirm before submitting'
+    Test = 'test_confirm_finish.mjs'
+    Prompt = 'Use window.confirm() when a student clicks Finish quiz after answering every question. If they cancel, keep them on the last question with their answer selected and do not submit. If they confirm, submit the quiz once.'
 }
 
 )
