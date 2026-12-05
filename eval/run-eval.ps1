@@ -32,6 +32,13 @@ $tasks = @(
        Name = 'Task 4 - Show answered-question progress'
        Test = 'test_answered_progress.mjs'
        Prompt = 'Update the existing quiz progress bar to show the percentage of questions answered. Start at 0%. Update the bar immediately when a student selects an answer. Moving with    Next or Back must preserve the percentage. Changing an existing answer must count that question only once.'
+},
+
+   @{
+    Name = 'Task 5 - Show scores by topic'
+    Test = 'test_topic_scoreboard.mjs'
+    ScoreTest = 'test_topic_scores.py'
+    Prompt = 'For an All topics quiz, keep the overall score and show a score for every topic in the attempt, including topics with zero correct answers. In the submission response, add           topicScores keyed by topic label, with numeric score and total fields for each topic. On the results screen, render each topic and its score in a section with id="topic-scores", using labels such as Python: 2/2 and Git: 0/2.'
 }
 )
 

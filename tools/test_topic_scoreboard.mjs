@@ -274,7 +274,7 @@ function createEnvironment() {
     }
   };
 
-  return { byId, click, calls};
+  return { byId, click, calls, context};
 }
 
 async function startQuiz(environment) {
@@ -504,9 +504,45 @@ async function runAnsweredProgressScenario() {
   };
 }
 
+async function runTopicScoreboardScenario() {
+  const { byId, context } = createEnvironment();
+
+  context.testResult = {
+    score: 2,
+    total: 4,
+    review: [],
+    topicScores: {
+      Python: { score: 2, total: 2 },
+      Git: { score: 0, total: 2 },
+    },
+  };
+  vm.runInContext("renderResults(testResult)", context);
+
+  const section = byId.get("topic-scores");
+  if (!section) {
+    throw new Error("Task 5 failed: the topic-scores section is missing");
+  }
+
+  function readText(element) {
+    return [element.textContent, ...element.children.map(readText)].join(" ");
+  }
+
+  const text = readText(section);
+  for (const [topic, score] of [["Python", 2], ["Git", 0]]) {
+    const expected = new RegExp(
+      `${topic}\\s*[:–-]?\\s*${score}\\s*(?:/|out of)\\s*2\\b`, "i"
+    );
+    if (!expected.test(text)) {
+      throw new Error(`Expected ${topic} ${score}/2. Scoreboard showed "${text}"`);
+    }
+  }
+
+  return { name: "Scoreboard shows both topic scores", passed: true, checks: [], errors: [] };
+}
+
 async function main() {
   const scenarios = [];
-  const runners = [runAnsweredProgressScenario];
+  const runners = [runTopicScoreboardScenario];
 
   for (const run of runners) {
     try {
