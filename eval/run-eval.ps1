@@ -81,8 +81,35 @@ if ($quizFolders.Count -ne 1) {
 Push-Location -LiteralPath $quizFolders[0]
         try {
         $timer = [System.Diagnostics.Stopwatch]::StartNew()
-        opencode run $task.Prompt | Out-Host
+        $agentOutput = @(opencode run --format json $task.Prompt)
         $agentExitCode = $LASTEXITCODE
+
+        $tokenSteps = @(
+            foreach ($line in $agentOutput) {
+               $jsonLine = ([string]$line).Trim()
+                if (!$jsonLine.StartsWith('{') -or !$jsonLine.EndsWith('}')) {
+                    continue
+                }
+
+                try {
+                    $event = ConvertFrom-Json -InputObject $jsonLine -ErrorAction Stop
+                } catch {
+                    continue
+                }
+                if ($event.type -eq 'step_finish' -and $null -ne $event.part.tokens) {
+                    $event.part.tokens
+                }
+            }
+        )
+
+        $inputTokens = $null
+        $outputTokens = $null
+        if ($tokenSteps.Count -gt 0) {
+            $inputTokens = ($tokenSteps | Measure-Object -Property input -Sum).Sum
+            $outputTokens = ($tokenSteps | Measure-Object -Property output -Sum).Sum
+        } else {
+            Write-Warning "No token data captured for $($task.Name)"
+        }
 
         New-Item -ItemType Directory -Path .\tools -Force | Out-Null
         $testPath = Join-Path .\tools $task.Test
@@ -106,6 +133,8 @@ Push-Location -LiteralPath $quizFolders[0]
             Task = $task.Name
             Passed = ($agentExitCode -eq 0 -and $checkExitCode -eq 0)
             RuntimeSeconds = [math]::Round($timer.Elapsed.TotalSeconds, 2)
+            InputTokens = $inputTokens
+            OutputTokens = $outputTokens
         }
     }
     finally {

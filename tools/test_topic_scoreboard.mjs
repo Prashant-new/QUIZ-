@@ -505,7 +505,9 @@ async function runAnsweredProgressScenario() {
 }
 
 async function runTopicScoreboardScenario() {
-  const { byId, context } = createEnvironment();
+  const environment = createEnvironment();
+  const { byId, context } = environment;
+  await startQuiz(environment);
 
   context.testResult = {
     score: 2,

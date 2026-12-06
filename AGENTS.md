@@ -106,3 +106,8 @@ After changes, at minimum:
 
 Report honestly what was and was not verified. If no automated tests exist,
 say so explicitly and describe the manual checks performed.
+
+For quiz changes, start with the files directly involved in the task.
+Use web/app.js for quiz behavior and results rendering, web/index.html
+for controls and page structure, and server.py for scoring and API responses.
+Run the relevant existing verification checks after editing.

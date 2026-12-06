@@ -1,0 +1,31 @@
+"Task","Passed","RuntimeSeconds","InputTokens","OutputTokens"
+"Task 1 - Abandon quiz","True","34.45","25577","1219"
+"Task 2 - Hide topic counts","True","55.25","40666","571"
+"Task 3 - Finish an incomplete quiz","True","160.42","33792","3134"
+"Task 4 - Show answered-question progress","True","31.29","25047","1107"
+"Task 5 - Show scores by topic","True","116.93","55933","3832"
+"Task 6 - Retry the same topic","True","116.48","30259","3580"
+"Task 7 - Show original question numbers in the review","True","76.43","32235","2149"
+"Task 8 - Confirm before submitting","True","49.54","16010","527"
+
+
+Run            : baseline
+Passed         : 8
+Tasks          : 8
+RuntimeSeconds : 668.46
+InputTokens    : 244661
+OutputTokens   : 19891
+
+Run            : improved
+Passed         : 8
+Tasks          : 8
+RuntimeSeconds : 640.79
+InputTokens    : 259519
+OutputTokens   : 16119
+
+Both harness versions passed all eight tasks. 
+After adding file-location guidance, 
+Task 5 finished about 29% faster and used more input tokens and 
+fewer output tokens. Runtime varied by task. With one run per 
+version, we can describe the observed differences. 
+We would repeat both runs to see whether those differences hold.
