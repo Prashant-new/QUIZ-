@@ -275,12 +275,21 @@ function createEnvironment() {
     window: {
       matchMedia: () => ({ matches: false }),
       setTimeout: () => 0,
+      confirm: () => {
+      confirmCalls += 1;
+      return confirmAnswer;
+     },
+      
     },
     localStorage: {
       getItem: () => null,
       setItem: () => {},
     },
   });
+
+  if (typeof context.window.confirm !== "function") {
+  throw new Error("Test setup failed: the simulated window needs confirm()");
+  }
   vm.runInContext(fs.readFileSync(appPath, "utf8"), context, {
     filename: "web/app.js",
   });
@@ -292,7 +301,15 @@ function createEnvironment() {
     }
   };
 
-  return { byId, click, calls};
+  return {
+  byId,
+  click,
+  calls,
+  allowFinish: () => {
+    confirmAnswer = true;
+  },
+  confirmationCount: () => confirmCalls,
+};
 }
 
 async function startQuiz(environment) {
