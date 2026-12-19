@@ -83,10 +83,11 @@ def prepare_questions(questions):
 
 
 RESULT_TIERS = (
-    (80, "excellent", "Excellent work!"),
-    (60, "well-done", "Well done!"),
-    (40, "good-effort", "Good effort! Try again."),
-    (0, "keep-practicing", "Keep practicing!"),
+    (100, "excellent", "Perfect score! You nailed every question."),
+    (80, "excellent", "Excellent work! You have a strong grasp of this topic."),
+    (60, "well-done", "Well done! You're on the right track - review the misses to lock it in."),
+    (40, "good-effort", "Good effort! A bit more practice will make a big difference."),
+    (0, "keep-practicing", "Keep practicing! Review the explanations below and try again."),
 )
 
 
@@ -94,7 +95,7 @@ def score_feedback(percentage):
     for minimum, tier, message in RESULT_TIERS:
         if percentage >= minimum:
             return tier, message
-    return "keep-practicing", "Keep practicing!"
+    return "keep-practicing", "Keep practicing! Review the explanations below and try again."
 
 
 def score_message(percentage):

@@ -37,10 +37,11 @@ const elements = {
 const THEME_KEY = "quiz-theme";
 
 const RESULT_FEEDBACK = [
-  { minimum: 80, tier: "excellent", message: "Excellent work!" },
-  { minimum: 60, tier: "well-done", message: "Well done!" },
-  { minimum: 40, tier: "good-effort", message: "Good effort! Try again." },
-  { minimum: 0, tier: "keep-practicing", message: "Keep practicing!" },
+  { minimum: 100, tier: "excellent", message: "Perfect score! You nailed every question." },
+  { minimum: 80, tier: "excellent", message: "Excellent work! You have a strong grasp of this topic." },
+  { minimum: 60, tier: "well-done", message: "Well done! You're on the right track - review the misses to lock it in." },
+  { minimum: 40, tier: "good-effort", message: "Good effort! A bit more practice will make a big difference." },
+  { minimum: 0, tier: "keep-practicing", message: "Keep practicing! Review the explanations below and try again." },
 ];
 
 function scorePercentage(score, total) {

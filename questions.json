@@ -264,5 +264,58 @@
         "explanation": "NaN means Not a Number. It appears when a math operation does not produce a valid number."
       }
     ]
+  },
+  "math": {
+    "label": "Mathematics",
+    "questions": [
+      {
+        "question": "What is 7 x 8?",
+        "choices": ["54", "56", "58", "64"],
+        "answer": 1,
+        "explanation": "7 multiplied by 8 equals 56."
+      },
+      {
+        "question": "What is the square root of 81?",
+        "choices": ["7", "8", "9", "10"],
+        "answer": 2,
+        "explanation": "9 times 9 equals 81, so the square root of 81 is 9."
+      },
+      {
+        "question": "What is 15% of 200?",
+        "choices": ["15", "20", "30", "35"],
+        "answer": 2,
+        "explanation": "15% of 200 is 0.15 x 200 = 30."
+      },
+      {
+        "question": "What is the value of 2 to the power of 5?",
+        "choices": ["10", "16", "25", "32"],
+        "answer": 3,
+        "explanation": "2^5 means 2 multiplied by itself 5 times: 2 x 2 x 2 x 2 x 2 = 32."
+      },
+      {
+        "question": "What is the perimeter of a rectangle with length 5 and width 3?",
+        "choices": ["15", "16", "18", "20"],
+        "answer": 1,
+        "explanation": "Perimeter of a rectangle is 2 x (length + width), so 2 x (5 + 3) = 16."
+      },
+      {
+        "question": "Which number is a prime number?",
+        "choices": ["9", "15", "21", "11"],
+        "answer": 3,
+        "explanation": "11 is prime because its only positive divisors are 1 and 11."
+      },
+      {
+        "question": "What is the area of a triangle with base 10 and height 6?",
+        "choices": ["30", "60", "16", "36"],
+        "answer": 0,
+        "explanation": "Triangle area is (base x height) / 2, so (10 x 6) / 2 = 30."
+      },
+      {
+        "question": "What is the next number in the sequence 2, 4, 8, 16, ...?",
+        "choices": ["18", "24", "32", "64"],
+        "answer": 2,
+        "explanation": "Each number is doubled, so after 16 comes 32."
+      }
+    ]
   }
 }
